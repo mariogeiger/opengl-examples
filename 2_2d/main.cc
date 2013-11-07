@@ -58,7 +58,7 @@ out vec2 p;
 void main(void)
 {
 //	p = (gl_ModelViewMatrix * gl_Vertex).xy; // vieille méthode
-	vec4 v = vec4(vertex, -1, 1);
+	vec4 v = vec4(vertex, 0, 1);
 	p = (view * v).xy; // nouvelle méthode : avec la matrice passée dans une varialbe uniform
 
 //	gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
@@ -101,6 +101,7 @@ void GLView::initGL()
 	m_prog.link();
 
 	glClearColor(0.0, 0.0, 0.0, 1.0);
+	//glHint(GL_FRAGMENT_SHADER_DERIVATIVE_HINT, GL_NICEST);
 
 	wxSizeEvent evt;
 	resized(evt);
@@ -122,7 +123,7 @@ void GLView::resized(wxSizeEvent& event)
 		
 		m_prog.bind(); // OpenGL 3
 		float x = float(w) / float(h?h:1);
-		m_prog.setUniformMatrix("proj", GLMatrix::ortho(-x, x, -1, 1, 0.01, 1000));
+		m_prog.setUniformMatrix("proj", GLMatrix::ortho(-x, x, -1, 1, -1, 1));
 		m_prog.release();
 	}
 	event.Skip();
