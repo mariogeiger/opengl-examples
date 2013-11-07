@@ -1,5 +1,5 @@
-#include <GL/glew.h>
-#include <GL/glu.h>
+#include <GL/glew.h> // pour les extentions
+//#include <GL/glu.h> // plus besoin de ca pour la matrice de perspective avec opengl3 (on fait nous meme ^^)
 #include <GL/gl.h>
 #include <wx/wx.h>
 #include <wx/glcanvas.h>
@@ -52,11 +52,15 @@ GLView::~GLView()
 // ------------------------- GLSL shaders ------------------------------
 // vertex shader
 static const GLchar *vsrc = GLSL(130,
+uniform mat4 proj;
+uniform mat4 view;
 out vec2 p;
 void main(void)
 {
-	p = (gl_ModelViewMatrix * gl_Vertex).xy;
-	gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
+//	p = (gl_ModelViewMatrix * gl_Vertex).xy; // vieille méthode
+	p = (view * gl_Vertex).xy; // nouvelle méthode : avec la matrice passée dans une varialbe uniform
+//	gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
+	gl_Position = proj * view * gl_Vertex;
 	gl_FrontColor = gl_Color;
 }
 );
@@ -76,7 +80,8 @@ void GLView::initGL()
 	cout << "OpenGL Initialisation .................." << flush;
 	m_context = new wxGLContext(this);
 	SetCurrent(*m_context);
-	glewInit();
+	
+	glewInit(); // glew charge les extensions disponibles
 	
 	//cout << "opengl : " << glGetString(GL_VERSION) << endl;
 	//cout << "glsl : " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
@@ -103,9 +108,13 @@ void GLView::resized(wxSizeEvent& event)
 		SetCurrent(*m_context);
 		glViewport(0, 0, (GLint)w, (GLint)h);
 
-		glMatrixMode(GL_PROJECTION);
-		glLoadIdentity();
-		gluPerspective(75.0, float(w) / float(h?h:1), 0.01, 1000);
+		//glMatrixMode(GL_PROJECTION);    // OpenGL 1
+		//glLoadIdentity();
+		//gluPerspective(75.0, float(w) / float(h?h:1), 0.01, 1000);
+		
+		m_prog.bind(); // OpenGL 3
+		m_prog.setUniformMatrix("proj", GLMatrix::perspective(75.0, float(w) / float(h?h:1), 0.01, 1000));
+		m_prog.release();
 	}
 	event.Skip();
 }
@@ -118,13 +127,15 @@ void GLView::render(wxPaintEvent& )
 
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-	glLoadMatrixf(m_viewMatrix.data()); // Copie la matrice dans la matrice MODELVIEW de opengl (vieille méthode)
+	//glMatrixMode(GL_MODELVIEW);
+	//glLoadIdentity();	
+	//glLoadMatrixf(m_viewMatrix.data()); // Copie la matrice dans la matrice MODELVIEW de opengl (vieille méthode)
+
+	m_prog.bind(); // active le GLShader
+	m_prog.setUniformMatrix("view", m_viewMatrix); // Copie la matrice dans le shader (OpenGL 3!)
 	
 	glEnable(GL_DEPTH_TEST);
 
-	m_prog.bind(); // active le GLShader
 	glBegin(GL_QUADS); // dessine un rectangle ("mauvaise méthode")
 	glVertex3f(-1,-1, -5);
 	glVertex3f(1,-1, -5);

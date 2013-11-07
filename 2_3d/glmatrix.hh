@@ -8,6 +8,9 @@ public:
 	static GLMatrix scale(float x, float y, float z);
 	static GLMatrix translate(float x, float y, float z);
 	static GLMatrix rotate(float angle, float x, float y, float z);
+	static GLMatrix perspective(float angle, float aspect, float near, float far);
+	static GLMatrix ortho(float left, float right, float bottom, float top, float near, float far);
+	
 	float &operator ()(int i, int j);
 	float operator ()(int i, int j) const;
 	GLMatrix &operator *=(const GLMatrix &b);

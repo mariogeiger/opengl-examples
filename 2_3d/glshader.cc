@@ -163,3 +163,13 @@ void GLShader::setUniformValue(GLint location, GLfloat value0, GLfloat value1, G
 {
 	glUniform3f(location, value0, value1, value2);
 }
+
+void GLShader::setUniformMatrix(const GLchar* name, const GLMatrix& matrix)
+{
+	setUniformMatrix(uniformLocation(name), matrix);
+}
+
+void GLShader::setUniformMatrix(GLint location, const GLMatrix& matrix)
+{
+	glUniformMatrix4fv(location, 1, false, matrix.data());
+}

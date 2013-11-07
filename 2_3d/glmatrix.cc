@@ -51,6 +51,48 @@ GLMatrix GLMatrix::rotate(float angle, float x, float y, float z)
 	return rot;
 }
 
+GLMatrix GLMatrix::perspective(float angle, float aspect, float near, float far)
+{
+	float f = 1.0 / std::tan(M_PI * angle / (2.0 * 180.0));
+	GLMatrix per;
+	// 1st column
+	per.m[0][0] = f / aspect;
+	
+	// 2nd column
+	per.m[1][1] = f;
+	
+	// 3rd column
+	per.m[2][2] = (far + near) / (near - far);
+	per.m[2][3] = -1;
+	
+	// 4th column
+	per.m[3][2] = (2.0 * far * near) / (near - far);
+	per.m[3][3] = 0.0;
+	
+	return per;
+}
+
+GLMatrix GLMatrix::ortho(float left, float right, float bottom, float top, float near, float far)
+{
+	GLMatrix ort;
+	// 1st column
+	ort.m[0][0] = 2.0 / (right - left);
+	
+	// 2nd column
+	ort.m[1][1] = 2.0 / (top - bottom);
+	
+	// 3rd column
+	ort.m[2][2] = -2.0 / (far - near);
+	
+	// 4th column
+	ort.m[3][0] = - (right + left) / (right - left);
+	ort.m[3][1] = - (top + bottom) / (top - bottom);
+	ort.m[3][2] = - (far + near) / (far - near);
+	
+	return ort;
+}
+
+
 GLMatrix &GLMatrix::operator *=(const GLMatrix &other)
 {
 	float m0, m1, m2;

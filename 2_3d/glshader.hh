@@ -4,6 +4,8 @@
 
 #define GLSL(version, shader)  "#version " #version "\n" #shader
 
+#include "glmatrix.hh"
+
 // wrap minimaliste des shaders d'opengl
 class GLShader
 {
@@ -24,12 +26,14 @@ public:
 	
 	GLint uniformLocation(const GLchar *name) const;
 	
-	void setUniformValue(const GLchar *name, GLfloat value);
+	void setUniformValue(const GLchar* name, GLfloat value);
 	void setUniformValue(GLint location, GLfloat value);
-	void setUniformValue(const GLchar *name, GLint value);
+	void setUniformValue(const GLchar* name, GLint value);
 	void setUniformValue(GLint location, GLint value);
-	void setUniformValue(const GLchar *name, GLfloat value0, GLfloat value1, GLfloat value2);
+	void setUniformValue(const GLchar* name, GLfloat value0, GLfloat value1, GLfloat value2);
 	void setUniformValue(GLint location, GLfloat value0, GLfloat value1, GLfloat value2);
+	void setUniformMatrix(const GLchar* name, const GLMatrix& matrix);
+	void setUniformMatrix(GLint location, const GLMatrix& matrix);
 	
 private:
 	GLuint _vertex;
