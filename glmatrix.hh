@@ -16,6 +16,8 @@ public:
 	GLMatrix &operator *=(const GLMatrix &b);
 	const float *data() const;
 
+	GLMatrix inverted(bool *invertible = nullptr) const;
+
 private:
 	float m[4][4];
 	// m[0] : 1st column
