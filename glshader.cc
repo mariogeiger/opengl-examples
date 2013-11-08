@@ -179,12 +179,26 @@ void GLShader::setUniformValue(GLint location, GLfloat value0, GLfloat value1, G
 	glUniform3f(location, value0, value1, value2);
 }
 
-void GLShader::setUniformMatrix(const GLchar* name, const GLMatrix& matrix)
+void GLShader::setUniformMatrix3(const GLchar* name, const GLMatrix& matrix, bool transpose)
 {
-	setUniformMatrix(uniformLocation(name), matrix);
+	setUniformMatrix3(uniformLocation(name), matrix, transpose);
 }
 
-void GLShader::setUniformMatrix(GLint location, const GLMatrix& matrix)
+void GLShader::setUniformMatrix3(GLint location, const GLMatrix& matrix, bool transpose)
 {
-	glUniformMatrix4fv(location, 1, false, matrix.data());
+	float v[3][3];
+	v[0][0] = matrix(0,0);v[0][1] = matrix(1,0);v[0][2] = matrix(2,0);
+	v[1][0] = matrix(0,1);v[1][1] = matrix(1,1);v[1][2] = matrix(2,1);
+	v[2][0] = matrix(0,2);v[2][1] = matrix(1,2);v[2][2] = matrix(2,2);
+	glUniformMatrix3fv(location, 1, transpose, &v[0][0]);
+}
+
+void GLShader::setUniformMatrix(const GLchar* name, const GLMatrix& matrix, bool transpose)
+{
+	setUniformMatrix(uniformLocation(name), matrix, transpose);
+}
+
+void GLShader::setUniformMatrix(GLint location, const GLMatrix& matrix, bool transpose)
+{
+	glUniformMatrix4fv(location, 1, transpose, matrix.data());
 }

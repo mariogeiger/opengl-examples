@@ -35,8 +35,10 @@ public:
 	void setUniformValue(GLint location, GLfloat value0, GLfloat value1);
 	void setUniformValue(const GLchar* name, GLfloat value0, GLfloat value1, GLfloat value2);
 	void setUniformValue(GLint location, GLfloat value0, GLfloat value1, GLfloat value2);
-	void setUniformMatrix(const GLchar* name, const GLMatrix& matrix);
-	void setUniformMatrix(GLint location, const GLMatrix& matrix);
+	void setUniformMatrix3(const GLchar* name, const GLMatrix& matrix, bool transpose = false);
+	void setUniformMatrix3(GLint location, const GLMatrix& matrix, bool transpose = false);
+	void setUniformMatrix(const GLchar* name, const GLMatrix& matrix, bool transpose = false);
+	void setUniformMatrix(GLint location, const GLMatrix& matrix, bool transpose = false);
 	
 private:
 	GLuint _vertex;
