@@ -147,15 +147,15 @@ void GLView::resized(wxSizeEvent& event)
 
 float alpha1(float s, float t)
 {
-	return t;
+	return s*sin(t);
 }
 float alpha2(float s, float t)
 {
-	return cos(s) * sqrt(t);
+	return t*0.02;
 }
 float alpha3(float s, float t)
 {
-	return sin(s) * sqrt(t);
+	return s*cos(t);
 }
 
 void GLView::render(wxPaintEvent& )
@@ -175,11 +175,11 @@ void GLView::render(wxPaintEvent& )
 	//glEnable(GL_CULL_FACE);
 
 	float s_min = 0;
-	float s_max = M_PI*2;
-	float t_min = 0.1;
-	float t_max = 1;
-	int s_n = 30;
-	int t_n = 5;
+	float s_max = 0.1;
+	float t_min = 0;
+	float t_max = 5*M_PI;
+	int s_n = 12;
+	int t_n = 70;
 	float s_d = (s_max - s_min) / float(s_n);
 	float t_d = (t_max - t_min) / float(t_n);
 	m_prog.setUniformValue("delta", s_d, t_d);
@@ -210,13 +210,17 @@ void GLView::render(wxPaintEvent& )
 // EVENTS
 void GLView::keyPressed(wxKeyEvent& event)
 {
+	// Multiplie la matrice à GAUCHE
 	switch(event.GetKeyCode()) {
 	case 'Q':
-		// quit ?
-		cout << "bye bye" << endl;
+		m_viewMatrix = GLMatrix::rotate(1, 0, 0, -1) * m_viewMatrix;
+		Refresh(false);	
+		break;
+	case 'E':
+		m_viewMatrix = GLMatrix::rotate(-1, 0, 0, -1) * m_viewMatrix;
+		Refresh(false);
 		break;
 	case 'W':
-		// Multiplie la matrice à GAUCHE
 		m_viewMatrix = GLMatrix::translate(0, 0, 0.1) * m_viewMatrix;
 		Refresh(false);
 		break;
