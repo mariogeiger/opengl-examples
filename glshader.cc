@@ -139,16 +139,6 @@ GLint GLShader::uniformLocation(const GLchar *name) const
 	return glGetUniformLocation(_program, name);
 }
 
-void GLShader::setUniformValue(const GLchar *name, GLfloat value)
-{
-	setUniformValue(uniformLocation(name), value);
-}
-
-void GLShader::setUniformValue(GLint location, GLfloat value)
-{
-	glUniform1fv(location, 1, &value);
-}
-
 void GLShader::setUniformValue(const GLchar *name, GLint value)
 {
 	setUniformValue(uniformLocation(name), value);
@@ -157,6 +147,26 @@ void GLShader::setUniformValue(const GLchar *name, GLint value)
 void GLShader::setUniformValue(GLint location, GLint value)
 {
 	glUniform1i(location, value);
+}
+
+void GLShader::setUniformValue(const GLchar *name, GLfloat value)
+{
+	setUniformValue(uniformLocation(name), value);
+}
+
+void GLShader::setUniformValue(GLint location, GLfloat value)
+{
+	glUniform1f(location, value);
+}
+
+void GLShader::setUniformValue(const GLchar* name, GLfloat value0, GLfloat value1)
+{
+	setUniformValue(uniformLocation(name), value0, value1);
+}
+
+void GLShader::setUniformValue(GLint location, GLfloat value0, GLfloat value1)
+{
+	glUniform2f(location, value0, value1);
 }
 
 void GLShader::setUniformValue(const GLchar *name, GLfloat value0, GLfloat value1, GLfloat value2)
