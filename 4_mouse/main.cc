@@ -234,12 +234,7 @@ void GLView::mouseMoved(wxMouseEvent& event)
 	mouse_x = x;
 	mouse_y = y;
 	
-	if (event.LeftIsDown()) {
-		Refresh(false);
-	}
-	if (event.RightIsDown()) {
-		Refresh(false);
-	}
+	Refresh(false);
 	event.Skip();
 }
 
