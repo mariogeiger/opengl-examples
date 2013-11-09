@@ -67,7 +67,7 @@ GLView::~GLView()
 
 // ------------------------- GLSL shaders ------------------------------
 // vertex shader
-static const GLchar *vsrc = GLSL(150,
+static const GLchar *vsrc = GLSL(130,
 in vec3 vertex;
 in vec3 normal;
 in vec2 omega;
@@ -98,7 +98,7 @@ void main(void)
 );
 
 // fragment shader
-static const GLchar *fsrc = GLSL(150,
+static const GLchar *fsrc = GLSL(130,
 uniform vec2 delta;
 in vec3 p;
 in vec2 w;
@@ -127,14 +127,14 @@ void main (void)
 
 void GLView::initGL()
 {
-	cout << "OpenGL Initialisation .................." << flush;
+	//cout << "OpenGL Initialisation .................." << flush;
 	m_context = new wxGLContext(this);
 	SetCurrent(*m_context);
 	
 	glewInit(); // glew charge les extensions disponibles
 	
-	//cout << "opengl : " << glGetString(GL_VERSION) << endl;
-	//cout << "glsl : " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
+	cout << "opengl : " << glGetString(GL_VERSION) << endl;
+	cout << "glsl : " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
 	//cout << "exts : " << glGetString(GL_EXTENSIONS) << endl;
 
 	m_prog.init();
@@ -157,7 +157,7 @@ void GLView::initGL()
 	wxSizeEvent evt;
 	resized(evt);
 	m_timer1->Start(40);
-	cout << "ok" << endl;
+	//cout << "ok" << endl;
 }
 	
 void GLView::resized(wxSizeEvent& event)
@@ -204,13 +204,12 @@ void GLView::render(wxPaintEvent& )
 	float s_max = 0.1;
 	float t_min = 0;
 	float t_max = 5*M_PI;
-	int s_n = 12;
+	int s_n = 15;
 	int t_n = 70;
 	float s_d = (s_max - s_min) / float(s_n);
 	float t_d = (t_max - t_min) / float(t_n);
 	m_prog.setUniformValue("delta", s_d, t_d);
 
-	glBegin(GL_QUADS);
 	for (int i = 0; i < s_n; ++i) {
 		for (int j = 0; j < t_n; ++j) {
 			float s = s_min + s_d * i;
@@ -224,6 +223,7 @@ void GLView::render(wxPaintEvent& )
 			GLVec NC = GLVec::cross(D-C, B-C).normalized();
 			GLVec ND = GLVec::cross(A-D, C-D).normalized();
 			
+			glBegin(GL_QUADS);
 			glVertexAttrib2f(OMEGA, s, t);
 			glVertexAttrib3f(NORMAL, NA.x, NA.y, NA.z);
 			glVertexAttrib3f(VERTEX, A.x, A.y, A.z);
@@ -239,9 +239,9 @@ void GLView::render(wxPaintEvent& )
 			glVertexAttrib2f(OMEGA, s, t+t_d);
 			glVertexAttrib3f(NORMAL, ND.x, ND.y, ND.z);
 			glVertexAttrib3f(VERTEX, D.x, D.y, D.z);
+			glEnd();
 		}
 	}
-	glEnd();
 
 	m_prog.release();
 
@@ -345,7 +345,7 @@ bool MyApp::OnInit()
 	if (!wxApp::OnInit())
 		return false;
 	
-	cout << "wxWidget Initialisation ................" << flush;
+	//cout << "wxWidget Initialisation ................" << flush;
 
 	wxBoxSizer* sizer = new wxBoxSizer(wxHORIZONTAL);
 	_frame = new wxFrame((wxFrame *)NULL, -1,  wxT("main"), wxPoint(50,50), wxSize(500,500));
@@ -360,7 +360,7 @@ bool MyApp::OnInit()
 
 	_frame->Show();
 
-	cout << "ok" << endl;
+	//cout << "ok" << endl;
 
 	_glPane->initGL();
 	
