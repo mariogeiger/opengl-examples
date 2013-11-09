@@ -114,7 +114,11 @@ void main (void)
 	bool k = bool(m.x) ^^ bool(m.y);
 	c_out = k ? c1 : c2;
 	
-	float fd = clamp(dot(l, n), 0, 1);
+	vec3 N = n;
+	if (dot(p, n) > 0.0)
+		N = -n;
+	
+	float fd = clamp(dot(l, N), 0, 1);
 	float fs = pow(clamp(dot(reflect(normalize(p), n), l), 0, 1), 4.0);
 	c_out *= mix(0.2, 1, fd);
 	c_out += vec4(1, 1, 1, 1) * fs;
@@ -178,6 +182,7 @@ void GLView::resized(wxSizeEvent& event)
 
 GLVec alpha(float s, float t)
 {
+	return GLVec(t*cos(s), t*sin(s), 1-t*t);
 	return GLVec(s*sin(t), t*0.02, s*cos(t));
 }
 
@@ -197,7 +202,7 @@ void GLView::render(wxPaintEvent& )
 	
 	glEnable(GL_DEPTH_TEST);
 
-	glPolygonMode(GL_BACK, GL_LINE);
+	//glPolygonMode(GL_BACK, GL_LINE);
 	//glEnable(GL_CULL_FACE);
 
 	float s_min = 0;
@@ -206,6 +211,11 @@ void GLView::render(wxPaintEvent& )
 	float t_max = 5*M_PI;
 	int s_n = 15;
 	int t_n = 70;
+	
+	s_min = 0.0; s_max = 2*M_PI; s_n = 10;
+	t_min = 0.0; t_max = 1.0;	 t_n = 10;
+	
+	
 	float s_d = (s_max - s_min) / float(s_n);
 	float t_d = (t_max - t_min) / float(t_n);
 	m_prog.setUniformValue("delta", s_d, t_d);
