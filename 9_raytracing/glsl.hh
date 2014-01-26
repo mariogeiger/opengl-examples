@@ -5,19 +5,29 @@ static const GLchar *vsrc = GLSL(130,
 in vec2 vertex;
 uniform float aspect;
 uniform float anglevalue; // angle / 2 == arctan(1 / anglevalue)
-uniform vec3 eye;
-uniform vec3 up;
+uniform mat3 nview;
 uniform mat4 view;
 out vec3 first_ray;
 
 void main(void)
 {
-//    first_ray = vec3(vertex.x * aspect, vertex.y, -1.428); // 70 degrees
-
-    first_ray = anglevalue * mat3(view) * eye + vertex.x * aspect * cross(mat3(view) * eye, mat3(view) * up) + vertex.y * mat3(view) * up;
+    first_ray = nview * vec3(vertex.x * aspect, vertex.y, -anglevalue);
     gl_Position = vec4(vertex, 0.0, 1.0);
 }
 );
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // fragment shader
 static const GLchar *fsrc = GLSL(130,
@@ -52,7 +62,6 @@ struct ray {
 };
 
 in vec3 first_ray; // direction du rayon qui part de camera
-uniform vec3 origin; // point de depart du rayon
 uniform vec3 light; // position de la lumire
 uniform sphere spheres[4];
 uniform plane planes[2];
@@ -76,7 +85,7 @@ void main(void)
 
     ray r;
     r.factor = 1.0;
-    r.origin = origin + vec3(view[3]);
+    r.origin = vec3(view[3]);
     r.direction = normalize(first_ray);
 
     for (int ray_count = 0; true; ++ray_count) {
@@ -88,6 +97,7 @@ void main(void)
         material m;
         if (!next_intersection(r.origin, r.direction, n, m, tx)) {
             //color += r.factor * texture(cubemap, r.direction).rgb;
+            color += r.factor * vec3(1, 0, 0);
             break;
         }
         
@@ -121,6 +131,7 @@ void main(void)
         float pf = abs(m.phong_factor);
         if (m.phong_factor < 0.0) {
             //color += r.factor * pf * texture(tex, tx).rgb;
+            color += r.factor * pf * vec3(0, 1, 0);
         }
 
         // reflexion & transmission
@@ -145,7 +156,8 @@ void main(void)
 }
 
 bool refraction(in vec3 v, in vec3 n, in float cos, out vec3 t, in float eta)
-{ // cos = dot(v,n)
+{
+    // cos = dot(v,n)
     if (cos < 0.0) {
         //        t = refract(v, n, 1.0 / eta);
         float k = 1.0 - (1.0 - cos * cos) / eta / eta;
@@ -186,20 +198,6 @@ bool line_sphere_intersection(in vec3 origin, in vec3 direction, in sphere s, ou
 // retourne la distance minimale strictement positive
 bool line_plane_intersection(in vec3 origin, in vec3 direction, in plane p, out float dist, out vec2 tx)
 {
-    //    vec3 n = cross(p.width, p.height);
-    //    float det = dot(n, -direction);
-    //    if (det == 0.0) return false;
-    //    float f = 1.0 / det;
-    //    vec3 s = origin - p.point;
-    //    vec3 h = cross(-direction, s);
-    //    tx.x = f * dot(h, p.height);
-    //    if (tx.x < 0.0 || tx.x > 1.0) return false;
-    //    tx.y = f * dot(h, -p.width);
-    //    if (tx.y < 0.0 || tx.y > 1.0) return false;
-    //    dist = f * dot(n, s);
-    //    if (dist <= 0.0) return false;
-    //    return true;
-
     vec3 h = cross(direction, p.height);
     float a = dot(p.width, h);
     if (a == 0.0) return false;
@@ -213,32 +211,6 @@ bool line_plane_intersection(in vec3 origin, in vec3 direction, in plane p, out 
     dist = f * dot(p.height, q);
     if (dist <= 0.0) return false;
     return true;
-
-    //    mat3 m = mat3(p.width, p.height, -direction);
-    //    m = inverse(m);
-    //    vec3 v = m * (origin - p.point);
-    //    if (v.z > 0.0 && v.x > 0.0 && v.x < 1.0 && v.y > 0.0 && v.y < 1.0) {
-    //        tx = v.xy;
-    //        dist = v.z;
-    //        return true;
-    //    }
-    //    return false;
-
-    //    vec3 x = p.point - origin;
-    //    float vn = dot(direction, p.normal);
-    //    if (vn == 0.0)
-    //        return false;
-    //    dist = dot(x, p.normal) / vn;
-    //    if (dist <= 0.0)
-    //        return false;
-    //    vec3 pos = origin + dist * direction - p.point;
-
-    //    float w = dot(pos, p.width) / dot(p.width, p.width);
-    //    if (w > 1.0 || w < 0.0) return false;
-
-    //    float h = dot(pos, p.height) / dot(p.height, p.height);
-    //    if (h > 1.0 || h < 0.0) return false;
-    //    return true;
 }
 
 bool next_intersection(inout vec3 origin, in vec3 direction, out vec3 normal, out material mat, out vec2 texture)

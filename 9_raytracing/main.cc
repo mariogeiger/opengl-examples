@@ -87,10 +87,7 @@ void GLView::initGL()
 	m_prog.link();
 	
 	m_prog.bind();
-	m_prog.setUniformValue("eye", 0.0, 0.0, -1.0);
-	m_prog.setUniformValue("up", 0.0, 1.0, 0.0);
 	m_prog.setUniformValue("anglevalue", 1.428f);
-	m_prog.setUniformValue("camera", 0.0, 0.0, 0.0);
 	m_prog.setUniformValue("light", -0.3/1.0863, 1.0/1.0863, 0.3/1.0863);
 
 	// en mouvement
@@ -145,21 +142,18 @@ void GLView::initGL()
 	m_prog.setUniformValue("planes[1].mat.diffuse", 1.0, 1.0, 1.0);
 	m_prog.setUniformValue("planes[1].mat.eta", 0.0f);
 
-	//    m_prog.setUniformValue("planes[1].mat.eta", -1.0f);
 	m_prog.setUniformValue("cubemap", 0);
 	m_prog.setUniformValue("tex", 1);
 	m_prog.release();
 
 	glClearColor(0.0, 0.0, 0.0, 1.0);
 
-	//m_viewMatrix = GLMatrix::translate(0, 0, -2);
-
 	wxSizeEvent evt;
 	resized(evt);
 	m_timer1->Start(40);
 	//cout << "ok" << endl;
 }
-	
+
 void GLView::resized(wxSizeEvent& event)
 {
 	wxGLCanvas::OnSize(event);
@@ -186,6 +180,7 @@ void GLView::render(wxPaintEvent& )
 
 	m_prog.bind();
 	m_prog.setUniformMatrix("view", m_viewMatrix);
+	m_prog.setUniformMatrix3("nview", m_viewMatrix.inverted(), true);
 	
 	glBegin(GL_QUADS);
 	glVertexAttrib2f(VERTEX, -1.0, -1.0);
@@ -205,35 +200,35 @@ void GLView::keyPressed(wxKeyEvent& event)
 	// Multiplie la matrice à GAUCHE
 	switch(event.GetKeyCode()) {
 	case 'Q':
-		m_viewMatrix = GLMatrix::rotate(1, 0, 0, -1) * m_viewMatrix;
+		m_viewMatrix = m_viewMatrix * GLMatrix::rotate(-1, 0, 0, -1);
 		Refresh(false);	
 		break;
 	case 'E':
-		m_viewMatrix = GLMatrix::rotate(-1, 0, 0, -1) * m_viewMatrix;
+		m_viewMatrix = m_viewMatrix * GLMatrix::rotate(1, 0, 0, -1);
 		Refresh(false);
 		break;
 	case 'W':
-		m_viewMatrix = GLMatrix::translate(0, 0, 0.1) * m_viewMatrix;
+		m_viewMatrix = m_viewMatrix * GLMatrix::translate(0, 0, -0.1);
 		Refresh(false);
 		break;
 	case 'S':
-		m_viewMatrix = GLMatrix::translate(0, 0, -0.1) * m_viewMatrix;
+		m_viewMatrix = m_viewMatrix * GLMatrix::translate(0, 0, 0.1);
 		Refresh(false);
 		break;
 	case 'A':
-		m_viewMatrix = GLMatrix::translate(0.1, 0, 0) * m_viewMatrix;
+		m_viewMatrix = m_viewMatrix * GLMatrix::translate(-0.1, 0, 0);
 		Refresh(false);
 		break;
 	case 'D':
-		m_viewMatrix = GLMatrix::translate(-0.1, 0, 0) * m_viewMatrix;
+		m_viewMatrix = m_viewMatrix * GLMatrix::translate(+0.1, 0, 0);
 		Refresh(false);
 		break;
 	case 'R':
-		m_viewMatrix = GLMatrix::translate(0, -0.1, 0) * m_viewMatrix;
+		m_viewMatrix = m_viewMatrix * GLMatrix::translate(0, +0.1, 0);
 		Refresh(false);
 		break;
 	case 'F':
-		m_viewMatrix = GLMatrix::translate(0, 0.1, 0) * m_viewMatrix;
+		m_viewMatrix = m_viewMatrix * GLMatrix::translate(0, -0.1, 0);
 		Refresh(false);
 		break;
 	}
@@ -260,7 +255,7 @@ void GLView::mouseMoved(wxMouseEvent& event)
 	mouse_y = y;
 	
 	if (event.LeftIsDown()) {
-		m_viewMatrix = GLMatrix::rotate(0.1 * d, dy, dx, 0) * m_viewMatrix;
+		m_viewMatrix = m_viewMatrix * GLMatrix::rotate(-0.1 * d, dy, dx, 0);
 		Refresh(false);
 	}
 	event.Skip();
