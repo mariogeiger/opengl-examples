@@ -182,7 +182,8 @@ void GLView::resized(wxSizeEvent& event)
 
 GLVec alpha(float s, float t)
 {
-	return GLVec(t*cos(s), t*sin(s), 1-t*t);
+	return GLVec(sin(s)*cos(t), sin(s)*sin(t), cos(s));
+//	return GLVec(t*cos(s), t*sin(s), 1-t*t);
 	return GLVec(s*sin(t), t*0.02, s*cos(t));
 }
 
@@ -212,9 +213,11 @@ void GLView::render(wxPaintEvent& )
 	int s_n = 15;
 	int t_n = 70;
 	
-	s_min = 0.0; s_max = 2*M_PI; s_n = 10;
-	t_min = 0.0; t_max = 1.0;	 t_n = 10;
+//	s_min = 0.0; s_max = 2*M_PI; s_n = 10;
+//	t_min = 0.0; t_max = 1.0;	 t_n = 10;
 	
+	s_min = 0; s_max = M_PI; s_n = 10;
+	t_min = 0.0; t_max = 1.5*M_PI;	 t_n = 10;
 	
 	float s_d = (s_max - s_min) / float(s_n);
 	float t_d = (t_max - t_min) / float(t_n);
