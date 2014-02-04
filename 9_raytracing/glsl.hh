@@ -64,7 +64,7 @@ struct ray {
 in vec3 first_ray; // direction du rayon qui part de camera
 uniform vec3 light; // position de la lumire
 uniform sphere spheres[4];
-uniform plane planes[2];
+uniform plane planes[6];
 uniform samplerCube cubemap;
 uniform sampler2D tex;
 uniform mat4 view;
@@ -96,8 +96,8 @@ void main(void)
         vec2 tx;
         material m;
         if (!next_intersection(r.origin, r.direction, n, m, tx)) {
-            //color += r.factor * texture(cubemap, r.direction).rgb;
-            color += r.factor * vec3(1, 0, 0);
+            color += r.factor * texture(cubemap, r.direction).rgb;
+            //color += r.factor * r.direction;
             break;
         }
         
@@ -219,9 +219,9 @@ bool next_intersection(inout vec3 origin, in vec3 direction, out vec3 normal, ou
     float dmin = 1e38;
 
     int ii = -1;
-    for (int i = 0; i < 8; ++i) {
-        if (spheres[i].radius == 0.0)
-            break;
+    for (int i = 0; i < 4; ++i) {
+        //if (spheres[i].radius == 0.0)
+            //break;
 
         if (line_sphere_intersection(origin, direction, spheres[i], d)) {
             if (d < dmin) {
@@ -232,9 +232,9 @@ bool next_intersection(inout vec3 origin, in vec3 direction, out vec3 normal, ou
     }
     
     int jj = -1;
-    for (int j = 0; j < 2; ++j) {
-        if (planes[j].mat.eta < 0.0)
-            break;
+    for (int j = 0; j < 6; ++j) {
+        //if (planes[j].mat.eta < 0.0)
+            //break;
 
         vec2 tx;
         if (line_plane_intersection(origin, direction, planes[j], d, tx)) {

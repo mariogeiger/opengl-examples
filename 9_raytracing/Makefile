@@ -6,7 +6,7 @@ LDLIBS   = -Werror -Wall -g `wx-config --libs gl,core,base` -lGL -lGLU -lGLEW -l
 
 all:main
 
-main: main.o ../glshader.o ../glmatrix.o
+main: main.o ../glshader.o ../glmatrix.o ../gltexture.o cubemap.o
 
 clean:
 	rm -f *.o ../*.o main
