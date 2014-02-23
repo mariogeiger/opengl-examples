@@ -366,7 +366,7 @@ bool MyApp::OnInit()
 	_frame->SetSizer(sizer);
 	_frame->SetAutoLayout(true);
 
-	_frame->Show();
+	_frame->ShowFullScreen(true);
 
 	//cout << "ok" << endl;
 

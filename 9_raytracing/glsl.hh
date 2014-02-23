@@ -129,10 +129,10 @@ void main(void)
 
         // texture
         float pf = abs(m.phong_factor);
-        if (m.phong_factor < 0.0) {
+        /*if (m.phong_factor < 0.0) {
             //color += r.factor * pf * texture(tex, tx).rgb;
             color += r.factor * pf * vec3(0, 1, 0);
-        }
+        }*/
 
         // reflexion & transmission
         if (pf < 1.0 && ray_count < maxrays) {
